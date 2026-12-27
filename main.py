@@ -134,13 +134,34 @@ def stuffing_cloud(c, cx, cy, scale=1.0):
 
 
 def claw_slashes(c, x, y, length=120, gap=26, angle=0.55):
-    """Three parallel pale slash marks torn through fabric."""
+    """Three parallel claw tears: dark slit, pale stuffing peeking out,
+    and a curled fabric flap lifting off each cut."""
     for i in range(3):
         ox = i * gap
-        c.line(x + ox, y, x + ox + length * math.sin(angle),
-               y + length * math.cos(angle), 13, STUFF_D)
-        c.line(x + ox, y, x + ox + length * math.sin(angle),
-               y + length * math.cos(angle), 7, STUFF)
+        x2 = x + ox + length * math.sin(angle)
+        y2 = y + length * math.cos(angle)
+        c.line(x + ox, y, x2, y2, 15, SOFA_D)
+        c.line(x + ox, y, x2, y2, 8, STUFF)
+        # torn flap: a pale-edged triangle peeling away from the slit
+        mx, my = (x + ox + x2) / 2, (y + y2) / 2
+        c.polygon([(mx, my), (mx + 30, my + 6), (mx + 8, my + 34)], SOFA_L)
+        c.line(mx, my, mx + 30, my + 6, 4, STUFF_D)
+
+
+def fur_tuft(c, cx, cy, scale=1.0):
+    """A little fan of shed orange fur — evidence, everywhere."""
+    for ang in (-1.1, -0.7, -0.35, 0.0, 0.35, 0.7, 1.1):
+        c.line(cx, cy, cx + 34 * scale * math.sin(ang),
+               cy - 20 * scale * math.cos(ang), 3.5 * scale, CAT_L)
+    c.ellipse(cx, cy, 12 * scale, 6 * scale, CAT)
+
+
+def loose_thread(c, x, y, length=70):
+    """A dangling upholstery thread with a curl at the end."""
+    pts = [(x + 7 * math.sin(i / 9), y + i) for i in range(0, length, 6)]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        c.line(x1, y1, x2, y2, 4, STUFF_D)
+    c.ring(pts[-1][0] + 8, pts[-1][1] + 8, 10, 10, 3, STUFF_D)
 
 
 def draw_room(c):
@@ -195,6 +216,15 @@ def draw_sofa(c):
     c.polygon([(120, 806), (300, 776), (348, 842), (176, 878)], CUSHION)
     c.polygon([(150, 812), (288, 788), (322, 836), (188, 862)], SOFA_L)
     claw_slashes(c, 196, 800, 56, 20)
+    # shed fur on every surface the cat "never touched"
+    for fx, fy, fs in ((238, 620, 1.0), (470, 420, 0.9), (618, 640, 0.8),
+                       (140, 520, 0.8), (392, 846, 1.0), (660, 856, 0.9),
+                       (258, 884, 0.8), (520, 700, 0.7)):
+        fur_tuft(c, fx, fy, fs)
+    # threads dangling from the wounds
+    loose_thread(c, 452, 512, 76)
+    loose_thread(c, 612, 596, 62)
+    loose_thread(c, 196, 452, 58)
 
 
 def draw_cat(c):
@@ -248,6 +278,11 @@ def draw_cat(c):
     for dy, tilt in ((-8, -14), (6, 0), (20, 14)):
         c.line(cx - 44, 524 + dy, cx - 132, 524 + dy + tilt, 4, (150, 120, 96))
         c.line(cx + 44, 524 + dy, cx + 132, 524 + dy + tilt, 4, (150, 120, 96))
+    # damning traces the innocent face hopes nobody notices:
+    # a wisp of stuffing on one ear and a puff stuck to the front paw
+    stuffing_cloud(c, cx - 84, 356, 0.32)
+    stuffing_cloud(c, cx + 44, 826, 0.36)
+    loose_thread(c, cx + 58, 838, 34)
     # the halo, slightly crooked
     c.ring(cx + 10, 318, 74, 20, 10, GOLD)
 
