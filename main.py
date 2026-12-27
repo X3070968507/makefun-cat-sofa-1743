@@ -96,6 +96,7 @@ class Canvas:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "wb") as f:
             f.write(png)
+        os.chmod(path, 0o644)
         return len(png)
 
 
