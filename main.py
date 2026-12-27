@@ -287,11 +287,48 @@ def draw_cat(c):
     c.ring(cx + 10, 318, 74, 20, 10, GOLD)
 
 
+def draw_details(c):
+    """Everyday room detail that sells the story at thumbnail size."""
+    # a picture frame knocked crooked on the wall (fish portrait inside)
+    c.polygon([(150, 96), (356, 128), (336, 268), (132, 234)], (120, 80, 48))
+    c.polygon([(168, 118), (336, 144), (320, 246), (154, 218)], (250, 244, 224))
+    c.ellipse(244, 184, 52, 26, (110, 170, 200))       # fish body
+    c.polygon([(292, 184), (322, 162), (322, 206)], (110, 170, 200))
+    c.circle(218, 178, 6, DARK)
+    # soft contact shadows so sofa and cat sit in the room
+    c.ellipse(372, 800, 330, 34, (140, 96, 60))
+    c.ellipse(798, 862, 140, 26, (150, 70, 62))
+    # a toppled mug by the sofa leg, tea puddle spreading
+    c.ellipse(716, 822, 58, 14, (196, 150, 96))
+    c.rrect(688, 788, 742, 826, 10, (226, 96, 84))
+    c.ring(748, 806, 16, 14, 7, (226, 96, 84))
+    # yarn ball unravelled across the rug toward the cat's paw
+    c.circle(596, 892, 34, (150, 96, 190))
+    for dy in (-18, -6, 6, 18):
+        c.line(566, 892 + dy, 626, 892 + dy - 8, 5, (122, 72, 164))
+    pts = [(626 + i * 9, 884 + 12 * math.sin(i / 2.2)) for i in range(15)]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        c.line(x1, y1, x2, y2, 5, (150, 96, 190))
+
+
+def sparkle(c, cx, cy, r):
+    c.polygon([(cx, cy - r), (cx + r // 4, cy - r // 4), (cx + r, cy),
+               (cx + r // 4, cy + r // 4), (cx, cy + r),
+               (cx - r // 4, cy + r // 4), (cx - r, cy),
+               (cx - r // 4, cy - r // 4)], GOLD)
+
+
 def main():
     c = Canvas(W, H, WALL)
     draw_room(c)
+    draw_details(c)
     draw_sofa(c)
     draw_cat(c)
+    # blush cheeks and halo sparkles: innocence, underlined
+    c.ellipse(798 - 86, 522, 24, 14, (250, 170, 150))
+    c.ellipse(798 + 86, 522, 24, 14, (250, 170, 150))
+    for sx, sy, sr in ((700, 300, 20), (906, 282, 16), (884, 348, 12)):
+        sparkle(c, sx, sy, sr)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     path = os.path.join(out_dir, "entry.png")
     size = c.save_png(path)
